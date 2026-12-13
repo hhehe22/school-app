@@ -37,7 +37,7 @@ input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-
 .pr-only{display:none}
 </style></head><body>
 <header><button class="back" id="bk" style="display:none">→ رجوع</button><h1>🏫 مدرسة الشريف الرضي</h1><small id="sub">القائمة الرئيسية</small></header>
-<main id="m"></main><footer>تصميم وتطوير : حسين حطحوط</footer><div id="toast"></div>
+<main id="m"></main><footer id="ft">تصميم وتطوير : حسين حطحوط</footer><div id="toast"></div>
 <script>
 const $=(s,e=document)=>e.querySelector(s);
 const H=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a){if(k==='on')for(const x in a.on)e.addEventListener(x,a.on[x]);else if(k==='html')e.innerHTML=a[k];else e.setAttribute(k,a[k])}c.flat().forEach(x=>e.append(x));return e};
@@ -73,10 +73,10 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 migrate();
 let hist=[];
 function go(fn,sub){hist.push(fn);fn();$('#sub').textContent=sub||'القائمة الرئيسية'}
-function home(){hist=[];$('#bk').style.display='none';$('#sub').textContent='القائمة الرئيسية';
+function home(){document.getElementById('ft').style.display='';hist=[];$('#bk').style.display='none';$('#sub').textContent='القائمة الرئيسية';
  const T=[['👨‍🏫','أسماء الملاك التعليمي',()=>list('staff')],['🏫','الموظفون والحراس',()=>list('emp')],['🎒','شؤون الطلاب',()=>list('stu')],['🗂️','أرشيف الكتب الرسمية',archive],['🏖️','الإجازات',()=>leaves()],['🗓️','توزيع الحصص الدراسية',timetable],['📢','التبليغات المهمة',()=>list('nt'),1]];
  $('#m').replaceChildren(H('div',{class:'grid'},T.map(([i,t,f,w])=>H('button',{class:'tile'+(w?' wide':''),on:{click:()=>nav(f,t)}},H('span',{class:'i'},i),t))))}
-let cur;function nav(f,t){window._arch=0;cur=f;$('#bk').style.display='block';$('#sub').textContent=t;f()}
+let cur;function nav(f,t){document.getElementById('ft').style.display='none';window._arch=0;cur=f;$('#bk').style.display='block';$('#sub').textContent=t;f()}
 $('#bk').onclick=()=>{if(window._arch&&cur!==archive&&['inc','out','lv'].includes(window._arch)){window._arch=0;nav(archive,'أرشيف الكتب الرسمية')}else home()};
 const nn=(a,c)=>+((a.ns&&a.ns[c])||a.n||0);
 function cnw(opts,ns){const d=H('div');
@@ -198,8 +198,7 @@ function timetable(){S.tt=S.tt||{};S.asg=S.asg||[];
   tbl=H('table',{class:'tt'},...rows);
   out.push(H('div',{style:'overflow-x:auto'},tbl));
   const nums=S.staff.filter(x=>x.num).sort((a,b)=>a.num-b.num);
-  out.push(H('div',{class:'item',style:'cursor:default;margin-top:12px'},H('b',{},'مفتاح أرقام المعلمين'),H('div',{style:'columns:2;font-size:.85rem'},nums.map(x=>H('div',{},x.num+' — '+x.name))),
-   H('div',{class:'row'},H('button',{class:'btn s',on:{click:()=>{let m=Math.max(0,...S.staff.map(x=>+x.num||0));S.staff.forEach(x=>{if(!x.num)x.num=String(++m)});if(save())timetable()}}},'ترقيم المعلمين تلقائياً'))))}
+  out.push(H('div',{class:'item',style:'cursor:default;margin-top:12px'},H('b',{},'مفتاح أرقام المعلمين'),H('div',{style:'columns:2;font-size:.85rem'},nums.map(x=>H('div',{},x.num+' — '+x.name)))))}
  else{const s=H('select',{on:{change:e=>{ttv.t=e.target.value;timetable()}}},H('option',{value:''},'— اختر المعلم —'),S.staff.map(x=>H('option',{value:x.name},(x.num?x.num+' - ':'')+x.name)));s.value=ttv.t;out.push(H('div',{class:'f'},s));if(ttv.t)out.push(ttBar(1));
   const rows=[H('tr',{},H('th',{},'اليوم'),P.map(p=>H('th',{},'الحصة '+(p+1))))];
   DY.forEach((d,di)=>rows.push(H('tr',{},H('th',{},d),P.map(p=>H('td',{style:'cursor:default'},(ttv.t?CL.map((n,i)=>({n,v:S.tt[i+'|'+di+'|'+p]})).filter(x=>x.v&&x.v.t===ttv.t):[]).map(x=>H('div',{},H('b',{},x.n),' ',x.v.s||'')))))));
